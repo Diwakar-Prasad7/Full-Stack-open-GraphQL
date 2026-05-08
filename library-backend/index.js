@@ -1,5 +1,6 @@
 const { ApolloServer } = require("@apollo/server")
 const { startStandaloneServer } = require("@apollo/server/standalone")
+const { v1: uuid } = require('uuid')
 
 let authors = [
   {
@@ -172,7 +173,7 @@ const resolvers = {
       const book = {...args, id: uuid() }
       books = books.concat(book)
       if (!authors.find(a => a.name === args.author)) {
-        authors = authors.concat({ name: args.author })
+        authors = authors.concat({ name: args.author, id: uuid() })
       }
       return book
     },

@@ -1,9 +1,22 @@
+import { ALL_BOOKS } from "../queries"
+import { useQuery } from '@apollo/client/react'
+
 const Books = (props) => {
+
+  const { data, error, loading } = useQuery(ALL_BOOKS)
+
   if (!props.show) {
     return null
   }
 
-  const books = []
+  if (error) {
+    return <div>Error:</div>
+  }
+
+  if (loading) {
+    return <div>Loading...</div>
+  }
+  const books = data.allBooks
 
   return (
     <div>
