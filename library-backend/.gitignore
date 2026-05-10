@@ -1,1 +1,32 @@
-node_modules/
+# dependencies
+node_modules
+
+# environment variables
+.env
+
+
+logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# editor files
+.vscode/
+.idea/
+
+# test coverage
+coverage/
+
+# build output
+dist/
+build/
+
+# nodemon
+nodemon.json
+
+# temporary files
+tmp/
+temp/
