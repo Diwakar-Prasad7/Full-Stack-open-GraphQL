@@ -10,11 +10,33 @@ const NewBook = (props) => {
   const [genres, setGenres] = useState([])
 
   const [createBook] = useMutation(CREATE_BOOK, {
-    refetchQueries: [{query: ALL_BOOKS},
-      {query: ALL_AUTHORS}
+    refetchQueries: [
+      { query: ALL_BOOKS, variables: { genre: null } },
+      { query: ALL_AUTHORS }
     ],
-  })
 
+    update: (cache, { data }) => {
+      const addedBook = data.addBook
+
+      // update genre-specific caches
+      addedBook.genres.forEach((genre) => {
+        cache.updateQuery(
+          {
+            query: ALL_BOOKS,
+            variables: { genre }
+          },
+          (existing) => {
+            if (!existing) return null
+
+            return {
+              allBooks: existing.allBooks.concat(addedBook),
+            }
+          }
+        )
+      })
+    }
+  })
+  
   if (!props.show) {
     return null
   }
@@ -48,32 +70,40 @@ const NewBook = (props) => {
     <div>
       <form onSubmit={submit}>
         <div>
+          <label>
           title
           <input
             value={title}
             onChange={({ target }) => setTitle(target.value)}
           />
+          </label>
         </div>
         <div>
+          <label>
           author
           <input
             value={author}
             onChange={({ target }) => setAuthor(target.value)}
           />
+          </label>
         </div>
         <div>
+          <label>
           published
           <input
             type="number"
             value={published}
             onChange={({ target }) => setPublished(target.value)}
           />
+          </label>
         </div>
         <div>
+          <label>
           <input
             value={genre}
             onChange={({ target }) => setGenre(target.value)}
           />
+          </label>
           <button onClick={addGenre} type="button">
             add genre
           </button>

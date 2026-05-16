@@ -63,13 +63,16 @@ const Authors = (props) => {
           </tbody>
         </table>
       </div>
+      
+      {props.token && (
       <div>
         <h2>Set birthyear-</h2>
         <form onSubmit={submit}>
           {/* <div>name <input type="text" value={name} onChange={({target}) => setName(target.value)} /></div> */}
           <div>
+            <label>
             name{" "}
-            <select value={name} onChange={({ target }) => setName(target.value)}>
+            <select name="name" value={name} onChange={({ target }) => setName(target.value)}>
               <option value="">select author</option>
               {authors.map(a => (
                 <option key={a.id} value={a.name}>
@@ -77,11 +80,16 @@ const Authors = (props) => {
                 </option>
               ))}
             </select>
+            </label>
           </div>
-          <div>born <input type="number" value={born} onChange={({target}) => setBorn(target.value)} /></div>
+          <div>
+            <label>born <input type="number" value={born} onChange={({target}) => setBorn(target.value)} />
+            </label>
+            </div>
           <button type="submit">update author</button>
         </form>
       </div>
+      )}
     </div>
   )
 }
