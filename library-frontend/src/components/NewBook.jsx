@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CREATE_BOOK, ALL_BOOKS, ALL_AUTHORS } from '../queries'
 import { useMutation } from '@apollo/client/react'
+import { updateBookCache } from '../utils/apolloCache'
 
 const NewBook = (props) => {
   const [title, setTitle] = useState('')
@@ -10,30 +11,13 @@ const NewBook = (props) => {
   const [genres, setGenres] = useState([])
 
   const [createBook] = useMutation(CREATE_BOOK, {
-    refetchQueries: [
-      { query: ALL_BOOKS, variables: { genre: null } },
-      { query: ALL_AUTHORS }
-    ],
+    // refetchQueries: [
+    //   { query: ALL_BOOKS, variables: { genre: null } },
+    //   { query: ALL_AUTHORS }
+    // ],
 
     update: (cache, { data }) => {
-      const addedBook = data.addBook
-
-      // update genre-specific caches
-      addedBook.genres.forEach((genre) => {
-        cache.updateQuery(
-          {
-            query: ALL_BOOKS,
-            variables: { genre }
-          },
-          (existing) => {
-            if (!existing) return null
-
-            return {
-              allBooks: existing.allBooks.concat(addedBook),
-            }
-          }
-        )
-      })
+      updateBookCache(cache, data.addBook)
     }
   })
   

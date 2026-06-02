@@ -1,16 +1,23 @@
-const { GraphQLError } = require('graphql')
+const { GraphQLError, subscribe } = require('graphql')
+const { PubSub } = require('graphql-subscriptions')
 const Author = require('./models/author')
 const Book = require('./models/book')
 const User = require('./models/user')
 const jwt = require('jsonwebtoken')
 
+const pubsub = new PubSub()
+
 const resolvers = {
   Query: {
-    bookCount: async () => await Book.collection.countDocuments(),
+    bookCount: async () => {
+      await Book.collection.countDocuments()
+    },
 
     authorCount: () => Author.collection.countDocuments(),
 
-    allAuthors: async () => await Author.find({}),
+    allAuthors: async (root) => {
+      return await Author.find({})
+    },
 
     allBooks: async (root, args) => {
       const filter = {}
@@ -29,11 +36,7 @@ const resolvers = {
     },
     me: (root, args, { currentUser }) => currentUser
   },
-  Author: {
-    bookCount: async (root) => {
-      return await Book.countDocuments({ author: root._id })
-    }
-  },
+
 
   Book: {
     author: async (root) => {
@@ -78,14 +81,18 @@ const resolvers = {
       
       let author = await Author.findOne({ name: args.author })
       if (!author) {
-        author = new Author({ name: args.author })
+        author = new Author({ name: args.author, bookCount: 1 })
         await author.save()
+      } else { 
+        author.bookCount += 1
       }
 
       const book = new Book({
         ...args,
         author: author._id
       })
+
+      pubsub.publish('BOOK_ADDED', { bookAdded: book })
       return await book.save()
     },
     editAuthor: async (root, args, context) => {
@@ -156,6 +163,12 @@ const resolvers = {
       await User.deleteMany({})
       return true
     },
+  },
+
+  Subscription: {
+    bookAdded: {
+      subscribe: () => pubsub.asyncIterableIterator('BOOK_ADDED')
+    }
   }
 }
 
